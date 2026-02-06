@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembayaran Denda Siswa</title>
+
+<style>
+  :root {
+    --main: #A3512C;
+  }
+
+  body {
+    font-family: system-ui, Arial, sans-serif;
+    background: #f2f2f2;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    background: var(--main);
+    color: #fff;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  /* ===== CONTAINER ===== */
+  #loginBox, #app {
+    max-width: 720px;
+  width: 100%;
+    margin: 12px auto;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .content {
+    padding: 14px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px;
+    margin: 6px 0;
+    box-sizing: border-box;
+  }
+
+  button {
+    padding: 10px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  /* ===== FILTER BAR ===== */
+  .filterbar {
+    background: var(--main);
+    padding: 10px;
+  }
+
+  .filterbar select,
+  .filterbar input {
+    border: none;
+    border-radius: 6px;
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    border-bottom: 1px solid #ddd;
+    padding: 12px 4px;
+  }
+
+  .name {
+  display: block;
+  width: 100%;
+  background: var(--main);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 8px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.name:hover {
+  background: #8f4524;
+}
+
+.name:active {
+  transform: scale(0.98);
+}
+
+
+  .row {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+
+  .red {
+    color: #c62828;
+    font-weight: bold;
+  }
+.sisa-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: #c62828;
+  color: #ffeb3b;
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 8px;
+}
+.sisa-zero {
+  background: #2e7d32; /* green */
+  color: #ffffff;
+}
+
+
+  /* ===== POPUP ===== */
+#popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 50;
+}
+
+.popup-box {
+  background: #fff;
+  max-width: 360px;
+  margin: 12% auto;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.popup-header {
+  background: #A3512C;
+  color: #fff;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.popup-body {
+  padding: 12px;
+  font-size: 14px;
+}
+
+.popup-body span {
+  display: block;
+  margin-top: 2px;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+}
+
+.popup-actions button {
+  flex: 1;
+}
+/* ===== MOBILE OPTIMIZATION ===== */
+@media (max-width: 600px) {
+
+  body {
+    font-size: 16px;
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  .card {
+    padding: 14px 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #fff;
+    margin-left: 6px;
+  }
+
+  .name {
+    font-size: 16px;
+    padding: 8px 8px;
+    margin-bottom: 6px;
+  }
+
+  .row {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-left: 6px;
+  }
+
+  .filterbar select,
+  .filterbar input {
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  .popup-box {
+    width: 92%;
+    margin: 20% auto;
+  }
+
+  .popup-body {
+    font-size: 15px;
+  }
+
+  .popup-actions button {
+    padding: 12px;
+    font-size: 15px;
+  }
+}
+.info-boxes {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.info-box {
+  flex: 1;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.info-box b {
+  display: block;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.info-sisa {
+  background: #c62828;
+  color: #ffeb3b;
+}
+
+.info-paid {
+  background: #2e7d32;
+  color: #fff;
+}
+/* ===== CENTER LOGIN ===== */
+#loginBox {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2f2f2;
+}
+
+#loginBox > div {
+  width: 100%;
+  max-width: 360px;
+}
+/* ===== CLEAN LOGIN ===== */
+.login-card {
+  width: 100%;
+  max-width: 320px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.login-title {
+  font-size: 25px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  text-align: center;
+  color: #333;
+}
+
+.login-card label {
+  font-size: 14px;
+  display: block;
+  margin-bottom: 6px;
+  color: #555;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 10px;
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.login-card button {
+  width: 100%;
+  padding: 10px;
+  font-size: 15px;
+  background: var(--main);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.login-card button:hover {
+  opacity: 0.9;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <div class="login-card">
+    <div class="login-title">Pelaporan Denda Ekskul SMK Diponegoro Tumpang</div>
+         <label for="password">Masukkan password anda</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="********"
+      onkeydown="if(event.key==='Enter') login()"
+    >
+
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+  <div class="topbar" id="welcome"></div>
+
+  <div class="filterbar">
+    <select id="filterKelas" onchange="applyFilter()">
+      <option value="">Semua Kelas</option>
+    </select>
+
+    <input
+      type="text"
+      id="search"
+      placeholder="Cari nama siswa..."
+      oninput="applyFilter()"
+    >
+  </div>
+
+  <div class="content">
+    <div id="result"></div>
+  </div>
+</div>
+
+<script>
+  let isSubmitting = false;
+
+const API_URL = "https://script.google.com/macros/s/AKfycbx33aFCfQSa_gH_5h_-Qlq-OcifA5TWh9OBTEI4am3wr5UC7EyDhsFoaCYLott2iC45/exec";
+
+const PASSWORD_MAP = {
+  "tatibarif": "Syamsul Arif",
+  "tatibzen": "Masduki Zen",
+  "koordwahyu": "Wahyu Prihanto",
+  "422497" : "Chusnul Khitam Azza"
+};
+
+let students = [];
+let selectedStudent = null;
+let currentUser = "";
+
+function showLoading() {
+  document.getElementById("loading").style.display = "flex";
+}
+
+function hideLoading() {
+  document.getElementById("loading").style.display = "none";
+}
+
+function login() {
+  const pwd = document.getElementById("password").value;
+  if (!PASSWORD_MAP[pwd]) return alert("Password salah");
+
+  currentUser = PASSWORD_MAP[pwd];
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("welcome").innerText =
+    "Selamat datang pak " + currentUser;
+
+  loadData();
+}
+
+function loadData() {
+  fetch(API_URL)
+    .then(r => r.json())
+    .then(d => {
+      students = d;
+      initFilter(d);
+      applyFilter();
+    });
+}
+
+function formatRupiah(n) {
+  return "Rp." + Number(n || 0).toLocaleString("id-ID");
+}
+
+function initFilter(data) {
+  const set = new Set();
+  data.forEach(s => s.kelas && set.add(s.kelas));
+
+  const sel = document.getElementById("filterKelas");
+  set.forEach(k => {
+    const o = document.createElement("option");
+    o.value = k;
+    o.textContent = k;
+    sel.appendChild(o);
+  });
+}
+
+function applyFilter() {
+  const q = search.value.toLowerCase();
+  const k = filterKelas.value;
+
+  let out = students.filter(s => {
+    if (q && !s.nama.toLowerCase().includes(q)) return false;
+    if (k && s.kelas !== k) return false;
+    return true;
+  });
+
+  out.sort((a,b) =>
+    Math.abs(b.sisaDenda) - Math.abs(a.sisaDenda)
+  );
+
+  render(out);
+}
+
+function render(data) {
+  result.innerHTML = "";
+  data.forEach(s => {
+    const d = document.createElement("div");
+    d.className = "card";
+
+    d.innerHTML = `
+      <div class="name" onclick='openPopup(${JSON.stringify(s)})'>
+        ${s.nama}
+      </div>
+      <div class="row">kelas: ${s.kelas}</div>
+      <div class="row">ekstra: ${s.ekstra || "-"}</div>
+            <div class="row">
+       <span class="sisa-badge ${Number(s.sisaDenda) === 0 ? "sisa-zero" : ""}">
+  ${Number(s.sisaDenda) === 0 
+    ? "LUNAS" 
+    : "SISA: " + formatRupiah(s.sisaDenda)}
+</span>
+
+
+      </div>
+
+    `;
+    result.appendChild(d);
+  });
+}
+
+function openPopup(student) {
+  selectedStudent = student;
+
+  document.getElementById("pNama").innerText = student.nama;
+  document.getElementById("pKelas").innerText = "Kelas: " + student.kelas;
+  document.getElementById("pEkstra").innerText = "Ekstra: " + (student.ekstra || "-");
+  document.getElementById("pSisa").innerText =
+  formatRupiah(student.sisaDenda);
+
+document.getElementById("pPaid").innerText =
+  formatRupiah(student.dibayar|| 0);
+
+ let absensiHtml = "";
+  student.absensi.forEach(a => {
+    absensiHtml += `
+      <div style="font-size:13px">
+        ${a.tanggal} : <b>${a.status || "-"}</b>
+      </div>
+    `;
+  });
+  document.getElementById("pAbsensi").innerHTML = absensiHtml;
+
+
+  document.getElementById("bayarInput").value = "";
+  document.getElementById("popup").style.display = "block";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+/* ===== RUPIAH INPUT ===== */
+
+function formatRupiahInput(el) {
+  let raw = el.value.replace(/[^0-9]/g, "");
+  if (!raw) {
+    el.value = "";
+    return;
+  }
+  el.value = "Rp." + Number(raw).toLocaleString("id-ID");
+}
+
+function getNumericValue(rp) {
+  return Number(rp.replace(/[^0-9]/g, ""));
+}
+
+/* ===== SUBMIT PAYMENT ===== */
+
+function submitPayment() {
+  if (isSubmitting) return; // 🔒 guard
+  isSubmitting = true;
+  showLoading();
+
+  const btns = document.querySelectorAll(".popup-actions button");
+  btns.forEach(b => b.disabled = true);
+
+  const nominal = getNumericValue(
+    document.getElementById("bayarInput").value
+  );
+
+  if (!nominal || nominal <= 0) {
+    alert("Nominal tidak valid");
+    isSubmitting = false;
+    btns.forEach(b => b.disabled = false);
+    return;
+  }
+
+  fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      nama: selectedStudent.nama,
+      nominal: nominal,
+      petugas: currentUser
+    })
+  })
+  .then(() => {
+    alert("Pembayaran tersimpan");
+    closePopup();
+    loadData();
+  })
+  .catch(() => {
+    alert("Gagal menyimpan");
+  })
+  .finally(() => {
+    isSubmitting = false;
+    btns.forEach(b => b.disabled = false);
+    hideLoading();
+  });
+}
+// Auto-focus password input on page load
+window.addEventListener("DOMContentLoaded", () => {
+  const pwdInput = document.getElementById("password");
+  if (pwdInput) pwdInput.focus();
+});
+function formatRupiahInput(el) {
+  let raw = el.value.replace(/[^0-9]/g, ""); // strip anything non-digit
+  el.value = raw ? "Rp." + Number(raw).toLocaleString("id-ID") : "";
+}
+
+
+</script>
+<!-- POPUP PEMBAYARAN -->
+<div id="popup">
+  <div class="popup-box">
+
+    <div class="popup-header">
+      Pembayaran Denda
+    </div>
+
+    <div class="popup-body">
+      <b id="pNama"></b>
+      <span id="pKelas"></span>
+      <span id="pEkstra"></span>
+      <hr>
+
+<b>Absensi</b>
+<div id="pAbsensi"></div>
+
+<div class="info-boxes">
+  <div class="info-box info-sisa">
+    Sisa
+    <b id="pSisa"></b>
+  </div>
+  <div class="info-box info-paid">
+    Sudah dibayar
+    <b id="pPaid"></b>
+  </div>
+</div>
+
+      <input
+  type="text"
+  id="bayarInput"
+  placeholder="Rp.0"
+  inputmode="numeric"
+  pattern="[0-9]*"
+  oninput="formatRupiahInput(this)"
+/>
+
+    </div>
+
+    <div class="popup-actions">
+      <button onclick="submitPayment()">Simpan</button>
+      <button onclick="closePopup()">Batal</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loading" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:999;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:16px;
+  font-weight:600;
+">
+  Menyimpan...
+</div>
+
+</body>
+</html>
