@@ -12,7 +12,7 @@
 
   body {
     font-family: system-ui, Arial, sans-serif;
-    background: #f2f2f2;
+    background: #313030;
     margin: 0;
     padding: 0;
   }
@@ -361,10 +361,11 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbx33aFCfQSa_gH_5h_-Qlq-OcifA5TWh9OBTEI4am3wr5UC7EyDhsFoaCYLott2iC45/exec";
 
 const PASSWORD_MAP = {
-  "tatibarif": "Syamsul Arif",
+  "tatibarif": "M Syamsul Arif",
   "tatibzen": "Masduki Zen",
   "koordwahyu": "Wahyu Prihanto",
-  "422497" : "Chusnul Khitam Azza"
+  "azkiahasna" : "Chusnul Khitam Azza",
+  "piketsiswa" : "Siswa piket MPK"
 };
 
 let students = [];
@@ -387,7 +388,7 @@ function login() {
   document.getElementById("loginBox").style.display = "none";
   document.getElementById("app").style.display = "block";
   document.getElementById("welcome").innerText =
-    "Selamat datang pak " + currentUser;
+    "Selamat datang " + currentUser;
 
   loadData();
 }
